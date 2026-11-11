@@ -52,7 +52,15 @@ export async function postShare(params: {
 		throw: false,
 	});
 	if (res.status < 200 || res.status >= 300) {
-		throw new YeetApiError(`Publish failed (HTTP ${res.status}).`, res.status);
+		// The server explains refusals it expects people to fix, such as too many links in an anonymous note, so pass its reason through instead of a bare status code.
+		let reason = "";
+		try {
+			const body = res.json as { error?: unknown };
+			if (typeof body?.error === "string") reason = body.error;
+		} catch {
+			/* not JSON */
+		}
+		throw new YeetApiError(reason || `Publish failed (HTTP ${res.status}).`, res.status);
 	}
 	const data = res.json as RawShareResponse;
 	if (!data.id || !data.url || !data.deleteToken) {
