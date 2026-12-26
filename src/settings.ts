@@ -192,6 +192,11 @@ export class YeetSettingTab extends PluginSettingTab {
 				// empty state, and per-note blocks all depend on the current
 				// contents of publishedSnapshots, so the whole thing is built
 				// inside a single render callback that mirrors display().
+				//
+				// The name is required even though render() replaces the row:
+				// Obsidian's settings search reads it, and a definition without
+				// one makes every settings search throw.
+				name: "Published snapshots",
 				render: (setting: Setting) => {
 					// Build the section inside the element Obsidian owns for this
 					// definition. Appending siblings to the parent instead leaves
